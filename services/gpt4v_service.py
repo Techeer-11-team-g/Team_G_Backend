@@ -93,7 +93,10 @@ Important:
 
     def __init__(self):
         """Initialize Claude Vision service."""
-        self.client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.client = anthropic.Anthropic(
+            api_key=settings.ANTHROPIC_API_KEY,
+            timeout=settings.VISION_REQUEST_TIMEOUT_SECONDS,
+        )
         self.model = "claude-sonnet-4-20250514"
         logger.info(f"Claude Vision service initialized (model: {self.model})")
 

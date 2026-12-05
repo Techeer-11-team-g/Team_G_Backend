@@ -203,6 +203,25 @@ OPENSEARCH_USE_SSL = os.getenv('OPENSEARCH_USE_SSL', 'False').lower() == 'true'
 
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY', '')
+
+# 외부 LLM 호출 상한. 값이 없던 때는 SDK 기본값(OpenAI·Anthropic 모두 10분)까지 워커 스레드가 묶였다.
+LLM_REQUEST_TIMEOUT_SECONDS = float(os.getenv('LLM_REQUEST_TIMEOUT_SECONDS', '20'))        # 의도 분류·조건 파싱
+VISION_REQUEST_TIMEOUT_SECONDS = float(os.getenv('VISION_REQUEST_TIMEOUT_SECONDS', '60'))  # 이미지 속성 추출·리랭킹
+
+# 도구 호출 에이전트 (/api/v1/chat/v2)
+AGENT_MODEL = os.getenv('AGENT_MODEL', 'claude-opus-5-5')
+AGENT_EFFORT = os.getenv('AGENT_EFFORT', 'low')          # low | medium | high | xhigh | max
+AGENT_MAX_STEPS = int(os.getenv('AGENT_MAX_STEPS', '6'))
+AGENT_TURN_BUDGET_SECONDS = float(os.getenv('AGENT_TURN_BUDGET_SECONDS', '60'))
+AGENT_REQUEST_TIMEOUT_SECONDS = float(os.getenv('AGENT_REQUEST_TIMEOUT_SECONDS', '30'))
+AGENT_USE_FALLBACKS = os.getenv('AGENT_USE_FALLBACKS', 'true').lower() == 'true'
+AGENT_BREAKER_THRESHOLD = int(os.getenv('AGENT_BREAKER_THRESHOLD', '3'))
+AGENT_BREAKER_COOLDOWN_SECONDS = float(os.getenv('AGENT_BREAKER_COOLDOWN_SECONDS', '30'))
+
+# 규칙 기반 버전(/api/v1/chat)의 의도 분류기: openai(gpt-4o-mini, 기존) | claude
+# OPENAI_API_KEY가 없으면 claude를 기본으로 쓴다.
+INTENT_CLASSIFIER = os.getenv('INTENT_CLASSIFIER', 'openai' if OPENAI_API_KEY else 'claude')
+INTENT_CLASSIFIER_MODEL = os.getenv('INTENT_CLASSIFIER_MODEL', AGENT_MODEL)
 LANGCHAIN_TRACING_V2 = os.getenv('LANGCHAIN_TRACING_V2', 'false')
 LANGCHAIN_API_KEY = os.getenv('LANGCHAIN_API_KEY', '')
 

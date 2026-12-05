@@ -64,8 +64,20 @@ class MainOrchestrator:
 
     @property
     def langchain(self):
+        """의도 분류기. settings.INTENT_CLASSIFIER로 OpenAI(LangChain)와 Claude 중에서 고른다."""
         if self._langchain is None:
-            self._langchain = get_langchain_service()
+            from django.conf import settings
+            if getattr(settings, 'INTENT_CLASSIFIER', 'openai') == 'claude':
+                import anthropic
+                from agents.claude_intent import ClaudeIntentClassifier
+                self._langchain = ClaudeIntentClassifier(
+                    anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, max_retries=1),
+                    model=settings.INTENT_CLASSIFIER_MODEL,
+                    effort=settings.AGENT_EFFORT,
+                    timeout_s=settings.LLM_REQUEST_TIMEOUT_SECONDS,
+                )
+            else:
+                self._langchain = get_langchain_service()
         return self._langchain
 
     @property

@@ -93,3 +93,6 @@ erl_crash.dump
 
 # Temp/explain files
 explain.txt
+
+# 에이전트 단위 테스트는 커밋한다 (위 test_*.py 규칙의 예외)
+!agents/tests/test_*.py
